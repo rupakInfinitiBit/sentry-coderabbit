@@ -439,7 +439,12 @@ class OAuthLoginView(PipelineView):
         return pipeline.next_step()
 
 
-class GitHubInstallation(PipelineView):
+try:
+    body = safe_urlread(req).decode("utf-8")
+    payload = dict(parse_qsl(body))
+except (UnicodeDecodeError, ValueError, OSError) as e:
+    logger.warning("GitHub OAuth token exchange failed: %s", e)
+    payload = {}
     def get_app_url(self) -> str:
         name = options.get("github-app.name")
         return f"https://github.com/apps/{slugify(name)}"
